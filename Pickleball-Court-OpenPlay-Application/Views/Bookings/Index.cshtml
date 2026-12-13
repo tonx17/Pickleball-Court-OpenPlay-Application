@@ -24,7 +24,7 @@
                 @(User.IsInRole("CourtOwner") ? "Incoming Court Booking Requests" : "My Court Booking Schedule")
             </h2>
             <p class="small mb-0" style="color: rgba(243, 231, 204, 0.78);">
-                Monitor reservation approval status, payment arrangements, and court time slots.
+                Monitor reservation approval status, payment status, and scheduled court slots.
             </p>
         </div>
         <a asp-controller="Courts" asp-action="Index" class="btn fw-bold px-4"
@@ -51,8 +51,8 @@
                         {
                             <th>Requested By</th>
                         }
-                        <th>Date & Time</th>
-                        <th>Payment</th>
+                        <th>Date & Start Time</th>
+                        <th>Total & Payment</th>
                         <th>Status</th>
                         <th class="text-end">Actions</th>
                     </tr>
@@ -60,6 +60,11 @@
                 <tbody>
                     @foreach (var item in Model)
                     {
+                        var hours = (item.Court != null && item.Court.HourlyRate > 0)
+                            ? (double)(item.TotalAmount / item.Court.HourlyRate)
+                            : 1.0;
+                        var endTime = item.BookingDate.AddHours(hours > 0 ? hours : 1.0);
+
                         <tr>
                             <td>
                                 <strong>@item.Court?.Name</strong><br />
@@ -74,12 +79,11 @@
                             }
                             <td>
                                 <strong>@item.BookingDate.ToString("MMM dd, yyyy")</strong><br />
-                                <span class="small">@DateTime.Today.Add(item.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(item.EndTime).ToString("h:mm tt")</span>
+                                <span class="small">@item.BookingDate.ToString("h:mm tt") – @endTime.ToString("h:mm tt")</span>
                             </td>
                             <td>
                                 <strong style="color: #C8FF2E;">₱@item.TotalAmount.ToString("N2")</strong><br />
-                                <span class="small">@item.SelectedPaymentMethod</span>
-                                <span class="badge ms-1 @(item.PaymentStatus == "Paid" ? "bg-success" : "bg-secondary")">@item.PaymentStatus</span>
+                                <span class="badge @(item.PaymentStatus == "Paid" ? "bg-success" : "bg-secondary")">@item.PaymentStatus</span>
                             </td>
                             <td>
                                 <span class="badge @(item.BookingStatus == "Approved" ? "text-dark" : item.BookingStatus == "Pending" ? "bg-warning text-dark" : item.BookingStatus == "Completed" ? "bg-info text-dark" : "bg-danger")"
@@ -94,12 +98,12 @@
                                         @if (item.BookingStatus == "Pending")
                                         {
                                             <form asp-action="UpdateStatus" method="post" class="d-inline">
-                                                <input type="hidden" name="id" value="@item.BookingId" />
+                                                <input type="hidden" name="id" value="@item.CourtBookingId" />
                                                 <input type="hidden" name="status" value="Approved" />
                                                 <button type="submit" class="btn btn-sm fw-bold" style="background-color: #C8FF2E; color: #18181A;">Approve</button>
                                             </form>
                                             <form asp-action="UpdateStatus" method="post" class="d-inline">
-                                                <input type="hidden" name="id" value="@item.BookingId" />
+                                                <input type="hidden" name="id" value="@item.CourtBookingId" />
                                                 <input type="hidden" name="status" value="Rejected" />
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
                                             </form>
@@ -107,13 +111,13 @@
                                         @if (item.BookingStatus == "Approved")
                                         {
                                             <form asp-action="UpdateStatus" method="post" class="d-inline">
-                                                <input type="hidden" name="id" value="@item.BookingId" />
+                                                <input type="hidden" name="id" value="@item.CourtBookingId" />
                                                 <input type="hidden" name="status" value="Completed" />
                                                 <button type="submit" class="btn btn-sm btn-outline-info">Complete</button>
                                             </form>
                                         }
                                         <form asp-action="TogglePayment" method="post" class="d-inline">
-                                            <input type="hidden" name="id" value="@item.BookingId" />
+                                            <input type="hidden" name="id" value="@item.CourtBookingId" />
                                             <button type="submit" class="btn btn-sm btn-outline-light">
                                                 @(item.PaymentStatus == "Paid" ? "Set Unpaid" : "Mark Paid")
                                             </button>
@@ -121,7 +125,7 @@
                                         @if (item.BookingStatus == "Completed" || item.BookingStatus == "Rejected" || item.BookingStatus == "Cancelled")
                                         {
                                             <form asp-action="Archive" method="post" class="d-inline">
-                                                <input type="hidden" name="id" value="@item.BookingId" />
+                                                <input type="hidden" name="id" value="@item.CourtBookingId" />
                                                 <button type="submit" class="btn btn-sm btn-secondary">Archive</button>
                                             </form>
                                         }
@@ -129,7 +133,7 @@
                                     else if (item.BookingStatus == "Pending")
                                     {
                                         <form asp-action="Cancel" method="post" class="d-inline">
-                                            <input type="hidden" name="id" value="@item.BookingId" />
+                                            <input type="hidden" name="id" value="@item.CourtBookingId" />
                                             <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                                         </form>
                                     }
