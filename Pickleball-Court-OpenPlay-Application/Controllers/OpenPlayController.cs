@@ -46,9 +46,8 @@ namespace Pickleball_Court_OpenPlay_Application.Controllers
             }
             else
             {
-
                 query = query.Where(s => s.Status == "Scheduled" || s.Status == "Rescheduled");
-}
+            }
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -103,6 +102,78 @@ namespace Pickleball_Court_OpenPlay_Application.Controllers
 
             ViewData["CurrentUserId"] = _userManager.GetUserId(User);
             return View(session);
+        }
+
+        // GET: /OpenPlay/Create (CREATE - Organizer only)
+        [Authorize(Roles = "Organizer")]
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            var model = new OpenPlayFormViewModel
+            {
+                AvailableCourts = await GetActiveCourtsAsync()
+            };
+            return View(model);
+        }
+
+        // POST: /OpenPlay/Create
+        [Authorize(Roles = "Organizer")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(OpenPlayFormViewModel model)
+        {
+            if (!model.CourtId.HasValue && string.IsNullOrWhiteSpace(model.CustomVenueName))
+            {
+                ModelState.AddModelError(nameof(model.CustomVenueName),
+                    "Please select a registered court or enter a custom venue location.");
+            }
+
+            if (model.SessionDate.Date < DateTime.Today)
+            {
+                ModelState.AddModelError(nameof(model.SessionDate), "Session date cannot be in the past.");
+            }
+
+            if (model.EndTime <= model.StartTime)
+            {
+                ModelState.AddModelError(nameof(model.EndTime), "End time must be later than start time.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                model.AvailableCourts = await GetActiveCourtsAsync();
+                return View(model);
+            }
+
+            var organizerId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(organizerId))
+            {
+                return Challenge();
+            }
+
+            var session = new OpenPlaySession
+            {
+                OrganizerId = organizerId,
+                CourtId = model.CourtId,
+                CustomVenueName = model.CourtId.HasValue ? null : model.CustomVenueName?.Trim(),
+                Title = model.Title.Trim(),
+                SessionDate = model.SessionDate.Date,
+                StartTime = model.StartTime,
+                EndTime = model.EndTime,
+                MaxSlots = model.MaxSlots,
+                SkillLevel = model.SkillLevel,
+                ParticipationFee = model.ParticipationFee,
+                AcceptedPaymentMethod = model.AcceptedPaymentMethod,
+                Notes = model.Notes?.Trim(),
+                Status = "Scheduled",
+                IsArchived = false,
+                CreatedAt = DateTime.Now
+            };
+
+            _context.OpenPlaySessions.Add(session);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Open Play session '{session.Title}' has been published!";
+            return RedirectToAction(nameof(Details), new { id = session.SessionId });
         }
 
         private bool CanManageSession(OpenPlaySession session)
