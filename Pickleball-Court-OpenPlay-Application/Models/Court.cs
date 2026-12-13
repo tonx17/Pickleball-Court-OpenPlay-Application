@@ -48,6 +48,10 @@ namespace Pickleball_Court_OpenPlay_Application.Models
 
         public bool IsAvailable { get; set; } = true;
 
+        public bool IsArchived { get; set; } = false;
+
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+
         public ICollection<OpenPlaySession> OpenPlaySessions { get; set; } = new List<OpenPlaySession>();
         public ICollection<CourtBooking> CourtBookings { get; set; } = new List<CourtBooking>();
     }
