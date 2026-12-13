@@ -19,5 +19,22 @@ namespace Pickleball_Court_OpenPlay_Application.Models
 
         [ForeignKey(nameof(RequestedByUserId))]
         public ApplicationUser? RequestedByUser { get; set; }
+
+        public DateTime BookingDate { get; set; } = DateTime.Now;
+
+        [Required]
+        [StringLength(30)]
+        public string BookingStatus { get; set; } = "Pending";
+
+        [Required]
+        [StringLength(30)]
+        public string PaymentStatus { get; set; } = "Pending";
+
+        [Required]
+        [Range(0, 10000)]
+        [Column(TypeName = "decimal(10,2)")]
+        public decimal TotalAmount { get; set; }
+
+        public bool IsArchived { get; set; } = false;
     }
 }

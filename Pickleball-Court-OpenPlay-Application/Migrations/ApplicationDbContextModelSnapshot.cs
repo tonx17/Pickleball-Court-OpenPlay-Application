@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213035052_InitialCreate";
+    public override string LastMigrationId => "20261213042011_AddCourtArchiveAndCreatedAt";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -258,12 +258,18 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(30)
                     .HasColumnType("nvarchar(30)");
 
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
                 b.Property<string>("Description")
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
                 b.Property<decimal>("HourlyRate")
                     .HasColumnType("decimal(10,2)");
+
+                b.Property<bool>("IsArchived")
+                    .HasColumnType("bit");
 
                 b.Property<bool>("IsAvailable")
                     .HasColumnType("bit");
@@ -300,12 +306,31 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(courtBookingId);
 
+                b.Property<DateTime>("BookingDate")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("BookingStatus")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
+
                 b.Property<int>("CourtId")
                     .HasColumnType("int");
+
+                b.Property<bool>("IsArchived")
+                    .HasColumnType("bit");
+
+                b.Property<string>("PaymentStatus")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
 
                 b.Property<string>("RequestedByUserId")
                     .IsRequired()
                     .HasColumnType("nvarchar(450)");
+
+                b.Property<decimal>("TotalAmount")
+                    .HasColumnType("decimal(10,2)");
 
                 b.HasKey("CourtBookingId");
 
