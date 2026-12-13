@@ -289,6 +289,70 @@ namespace Pickleball_Court_OpenPlay_Application.Controllers
             return RedirectToAction(nameof(Details), new { id = session.SessionId });
         }
 
+        // POST: /OpenPlay/UpdateStatus/5 (UPDATE - Quick lifecycle status transition on Details page)
+        [Authorize(Roles = "Organizer,Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStatus(int id, string status)
+        {
+            var session = await _context.OpenPlaySessions
+                .FirstOrDefaultAsync(s => s.SessionId == id && !s.IsArchived);
+
+            if (session == null)
+            {
+                return NotFound();
+            }
+
+            if (!CanManageSession(session))
+            {
+                return Forbid();
+            }
+
+            var allowedStatuses = new[] { "Scheduled", "Rescheduled", "Cancelled", "Completed" };
+            if (!allowedStatuses.Contains(status))
+            {
+                return BadRequest();
+            }
+
+            session.Status = status;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Session status changed to {status}.";
+            return RedirectToAction(nameof(Details), new { id = session.SessionId });
+        }
+
+        // POST: /OpenPlay/Archive/5 (DELETE / SOFT-ARCHIVE - Moves Completed/Cancelled sessions to History)
+        [Authorize(Roles = "Organizer,Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Archive(int id)
+        {
+            var session = await _context.OpenPlaySessions
+                .FirstOrDefaultAsync(s => s.SessionId == id && !s.IsArchived);
+
+            if (session == null)
+            {
+                return NotFound();
+            }
+
+            if (!CanManageSession(session))
+            {
+                return Forbid();
+            }
+
+            if (session.Status != "Completed" && session.Status != "Cancelled")
+            {
+                TempData["ErrorMessage"] = "Mark the session as Completed or Cancelled before archiving it.";
+                return RedirectToAction(nameof(Details), new { id = session.SessionId });
+            }
+
+            session.IsArchived = true;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Session '{session.Title}' has been archived to History.";
+            return RedirectToAction(nameof(Index));
+        }
+
         private bool CanManageSession(OpenPlaySession session)
         {
             if (User.IsInRole("Admin"))
