@@ -1,0 +1,141 @@
+﻿@model IEnumerable<Pickleball_Court_OpenPlay_Application.Models.OpenPlaySession>
+@{
+    ViewData["Title"] = "Open Play Sessions";
+    var mineOnly = (bool)(ViewData["MineOnly"] ?? false);
+}
+
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm fw-semibold">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm fw-semibold">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-4 mb-4 shadow"
+         style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+        <div>
+            <span class="badge text-uppercase fw-bold px-3 py-1 mb-2" style="background-color: #C8FF2E; color: #18181A;">
+                Open Play Hub
+            </span>
+            <h2 class="fw-bold mb-1">Active Open Play Sessions</h2>
+            <p class="small mb-0" style="color: rgba(243, 231, 204, 0.78);">
+                Filter by playing level or payment arrangement and claim your spot on the court.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (User.IsInRole("Organizer"))
+            {
+                <a asp-action="Index" asp-route-mineOnly="@(!mineOnly)" class="btn btn-outline-light fw-semibold">
+                    @(mineOnly ? "Show All Active Sessions" : "My Hosted Sessions")
+                </a>
+                <a asp-action="Create" class="btn fw-bold px-4" style="background-color: #C8FF2E; color: #18181A; border-radius: 10px;">
+                    + Host Open Play
+                </a>
+            }
+            @if (User.IsInRole("Player"))
+            {
+                <a asp-controller="Participation" asp-action="MySessions" class="btn btn-outline-light fw-semibold">
+                    My Joined Sessions
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <form method="get" class="row g-2 mb-4">
+        <input type="hidden" name="mineOnly" value="@mineOnly.ToString().ToLower()" />
+        <div class="col-md-4">
+            <input type="text" name="search" value="@ViewData["Search"]" class="form-control"
+                   placeholder="Search session title or venue..." />
+        </div>
+        <div class="col-md-3">
+            <select name="skillLevel" class="form-select">
+                <option value="All" selected="@((string?)ViewData["SkillLevel"] == "All")">All Skill Levels</option>
+                <option value="Beginner" selected="@((string?)ViewData["SkillLevel"] == "Beginner")">Beginner</option>
+                <option value="Intermediate" selected="@((string?)ViewData["SkillLevel"] == "Intermediate")">Intermediate</option>
+                <option value="Advanced" selected="@((string?)ViewData["SkillLevel"] == "Advanced")">Advanced</option>
+                <option value="All Levels" selected="@((string?)ViewData["SkillLevel"] == "All Levels")">All Levels</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="paymentMethod" class="form-select">
+                <option value="All" selected="@((string?)ViewData["PaymentMethod"] == "All")">Any Payment Option</option>
+                <option value="Online Payment" selected="@((string?)ViewData["PaymentMethod"] == "Online Payment")">Online Payment</option>
+                <option value="Cash / On-site Payment" selected="@((string?)ViewData["PaymentMethod"] == "Cash / On-site Payment")">Cash / On-site Payment</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn fw-bold" style="background-color: #18181A; color: #C8FF2E; border-radius: 10px;">
+                Filter
+            </button>
+        </div>
+    </form>
+
+    <!-- Session Cards -->
+    <div class="row g-4">
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="p-5 text-center rounded-4" style="background-color: #F3E7CC; color: #18181A; border: 1px solid rgba(24,24,26,0.12);">
+                    <h5 class="fw-bold">No Open Play sessions found.</h5>
+                    <p class="small mb-0">Adjust your search filters or check back soon for newly scheduled rotations.</p>
+                </div>
+            </div>
+        }
+
+        @foreach (var session in Model)
+        {
+            var isFull = session.AvailableSlots <= 0;
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow" style="background-color: #18181A; color: #F3E7CC; border-radius: 16px;">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge fw-bold" style="background-color: #2A2A2F; color: #C8FF2E;">@session.SkillLevel</span>
+                            <span class="badge @(session.Status == "Scheduled" ? "text-dark" : session.Status == "Rescheduled" ? "bg-warning text-dark" : "bg-secondary")"
+                                  style="@(session.Status == "Scheduled" ? "background-color: #C8FF2E;" : "")">
+                                @session.Status
+                            </span>
+                        </div>
+
+                        <h5 class="fw-bold mb-1">@session.Title</h5>
+                        <p class="small mb-1" style="color: rgba(243, 231, 204, 0.78);">@session.VenueDisplay</p>
+                        <p class="small mb-3" style="color: rgba(243, 231, 204, 0.55);">
+                            Hosted by @(session.Organizer?.FullName ?? "Organizer")
+                        </p>
+
+                        <div class="p-3 rounded-3 mb-3" style="background-color: #242428;">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Date:</span>
+                                <strong>@session.SessionDate.ToString("ddd, MMM dd, yyyy")</strong>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Time:</span>
+                                <span>@DateTime.Today.Add(session.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(session.EndTime).ToString("h:mm tt")</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Fee & Payment:</span>
+                                <strong style="color: #C8FF2E;">₱@session.ParticipationFee.ToString("N2") (@session.AcceptedPaymentMethod)</strong>
+                            </div>
+                            <div class="d-flex justify-content-between small">
+                                <span>Player Slots:</span>
+                                <strong style="color: @(isFull ? "#ff6b6b" : "#C8FF2E");">
+                                    @session.GoingCount / @session.MaxSlots Going (@session.AvailableSlots left)
+                                </strong>
+                            </div>
+                        </div>
+
+                        <a asp-action="Details" asp-route-id="@session.SessionId"
+                           class="btn fw-bold mt-auto w-100"
+                           style="background-color: #C8FF2E; color: #18181A; border-radius: 10px;">
+                            View Details & Roster
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
