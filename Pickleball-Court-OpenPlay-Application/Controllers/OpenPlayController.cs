@@ -176,6 +176,119 @@ namespace Pickleball_Court_OpenPlay_Application.Controllers
             return RedirectToAction(nameof(Details), new { id = session.SessionId });
         }
 
+        // GET: /OpenPlay/Edit/5 (UPDATE - Organizer for own sessions, Admin for any)
+        [Authorize(Roles = "Organizer,Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var session = await _context.OpenPlaySessions
+                .Include(s => s.Participants)
+                .FirstOrDefaultAsync(s => s.SessionId == id && !s.IsArchived);
+
+            if (session == null)
+            {
+                return NotFound();
+            }
+
+            if (!CanManageSession(session))
+            {
+                return Forbid();
+            }
+
+            var model = new OpenPlayFormViewModel
+            {
+                SessionId = session.SessionId,
+                Title = session.Title,
+                CourtId = session.CourtId,
+                CustomVenueName = session.CustomVenueName,
+                SessionDate = session.SessionDate,
+                StartTime = session.StartTime,
+                EndTime = session.EndTime,
+                MaxSlots = session.MaxSlots,
+                SkillLevel = session.SkillLevel,
+                ParticipationFee = session.ParticipationFee,
+                AcceptedPaymentMethod = session.AcceptedPaymentMethod,
+                Notes = session.Notes,
+                Status = session.Status,
+                AvailableCourts = await GetActiveCourtsAsync()
+            };
+
+            return View(model);
+        }
+
+        // POST: /OpenPlay/Edit/5
+        [Authorize(Roles = "Organizer,Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, OpenPlayFormViewModel model)
+        {
+            if (id != model.SessionId)
+            {
+                return BadRequest();
+            }
+
+            var session = await _context.OpenPlaySessions
+                .Include(s => s.Participants)
+                .FirstOrDefaultAsync(s => s.SessionId == id && !s.IsArchived);
+
+            if (session == null)
+            {
+                return NotFound();
+            }
+
+            if (!CanManageSession(session))
+            {
+                return Forbid();
+            }
+
+            if (!model.CourtId.HasValue && string.IsNullOrWhiteSpace(model.CustomVenueName))
+            {
+                ModelState.AddModelError(nameof(model.CustomVenueName),
+                    "Please select a registered court or enter a custom venue location.");
+            }
+
+            if (model.EndTime <= model.StartTime)
+            {
+                ModelState.AddModelError(nameof(model.EndTime), "End time must be later than start time.");
+            }
+
+            if (model.MaxSlots < session.GoingCount)
+            {
+                ModelState.AddModelError(nameof(model.MaxSlots),
+                    $"Maximum slots cannot be less than the {session.GoingCount} players already confirmed as Going.");
+            }
+
+            var allowedStatuses = new[] { "Scheduled", "Rescheduled", "Cancelled", "Completed" };
+            if (!allowedStatuses.Contains(model.Status))
+            {
+                ModelState.AddModelError(nameof(model.Status), "Invalid session status selected.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                model.AvailableCourts = await GetActiveCourtsAsync();
+                return View(model);
+            }
+
+            session.Title = model.Title.Trim();
+            session.CourtId = model.CourtId;
+            session.CustomVenueName = model.CourtId.HasValue ? null : model.CustomVenueName?.Trim();
+            session.SessionDate = model.SessionDate.Date;
+            session.StartTime = model.StartTime;
+            session.EndTime = model.EndTime;
+            session.MaxSlots = model.MaxSlots;
+            session.SkillLevel = model.SkillLevel;
+            session.ParticipationFee = model.ParticipationFee;
+            session.AcceptedPaymentMethod = model.AcceptedPaymentMethod;
+            session.Notes = model.Notes?.Trim();
+            session.Status = model.Status;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Session '{session.Title}' updated successfully.";
+            return RedirectToAction(nameof(Details), new { id = session.SessionId });
+        }
+
         private bool CanManageSession(OpenPlaySession session)
         {
             if (User.IsInRole("Admin"))
