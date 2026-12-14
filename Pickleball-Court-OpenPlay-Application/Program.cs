@@ -2,11 +2,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Pickleball_Court_OpenPlay_Application.Data;
 using Pickleball_Court_OpenPlay_Application.Models;
+using Pickleball_Court_OpenPlay_Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add MVC Controllers and Views
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<SessionStatusService>();
 
 // Configure SQL Server LocalDB Context
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

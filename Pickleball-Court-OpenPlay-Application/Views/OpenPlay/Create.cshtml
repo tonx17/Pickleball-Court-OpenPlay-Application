@@ -1,0 +1,101 @@
+﻿@model Pickleball_Court_OpenPlay_Application.Models.ViewModels.OpenPlayFormViewModel
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label fw-semibold"></label>
+        <input asp-for="Title" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;"
+               placeholder="e.g., Friday Night Intermediate Open Play" />
+        <span asp-validation-for="Title" class="text-warning small"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="CourtId" class="form-label fw-semibold"></label>
+            <select asp-for="CourtId" class="form-select border-0" style="background-color: #252529; color: #F3E7CC;">
+                <option value="">-- Custom / External Venue --</option>
+                @foreach (var court in Model.AvailableCourts)
+                {
+                    <option value="@court.CourtId">@court.Name (@court.Location)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="CustomVenueName" class="form-label fw-semibold"></label>
+            <input asp-for="CustomVenueName" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;"
+                   placeholder="Enter venue if not listed above" />
+            <span asp-validation-for="CustomVenueName" class="text-warning small"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="SessionDate" class="form-label fw-semibold"></label>
+            <input asp-for="SessionDate" type="date" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+            <span asp-validation-for="SessionDate" class="text-warning small"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="StartTime" class="form-label fw-semibold"></label>
+            <input asp-for="StartTime" type="time" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+            <span asp-validation-for="StartTime" class="text-warning small"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="EndTime" class="form-label fw-semibold"></label>
+            <input asp-for="EndTime" type="time" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+            <span asp-validation-for="EndTime" class="text-warning small"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="MaxSlots" class="form-label fw-semibold"></label>
+            <input asp-for="MaxSlots" type="number" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+            <span asp-validation-for="MaxSlots" class="text-warning small"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="SkillLevel" class="form-label fw-semibold"></label>
+            <select asp-for="SkillLevel" class="form-select border-0" style="background-color: #252529; color: #F3E7CC;">
+                <option value="All Levels">All Levels</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="ParticipationFee" class="form-label fw-semibold"></label>
+            <input asp-for="ParticipationFee" type="number" step="0.01" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;" />
+            <span asp-validation-for="ParticipationFee" class="text-warning small"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AcceptedPaymentMethod" class="form-label fw-semibold"></label>
+        <select asp-for="AcceptedPaymentMethod" class="form-select border-0" style="background-color: #252529; color: #F3E7CC;">
+            <option value="Both">Both (Online & Cash / On-site)</option>
+            <option value="Online Payment">Online Payment Only</option>
+            <option value="Cash / On-site Payment">Cash / On-site Payment Only</option>
+        </select>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Notes" class="form-label fw-semibold"></label>
+        <textarea asp-for="Notes" rows="3" class="form-control border-0" style="background-color: #252529; color: #F3E7CC;"
+                  placeholder="Paddle stacking format, ball brand, check-in reminders..."></textarea>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn fw-bold px-4" style="background-color: #C8FF2E; color: #18181A; border-radius: 10px;">
+            Publish Open Play
+        </button>
+        <a asp-action="Index" class="btn btn-outline-light">Cancel</a>
+    </div>
+</form>
+</div>
+</div>
+</div>
+</div>
+
+@section Scripts {
+
+}

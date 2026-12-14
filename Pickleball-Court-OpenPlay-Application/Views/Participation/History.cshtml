@@ -1,0 +1,218 @@
+@model Pickleball_Court_OpenPlay_Application.Models.ViewModels.HistoryViewModel
+@{
+    ViewData["Title"] = "History & Archive";
+}
+
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm fw-semibold mb-4">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm fw-semibold mb-4">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card-dark p-4 p-md-5 mb-4 shadow">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge badge-lime text-uppercase fw-bold px-3 py-1 mb-2">
+                    @Model.CurrentRole Archive Scope
+                </span>
+                <h2 class="fw-bold mb-1">History &amp; Archived Records</h2>
+                <p class="small mb-0 text-cream-muted">
+                    Review completed, cancelled, and soft-archived @(Model.ShowArchivedCourts ? "Open Play sessions, court bookings, and court listings" : "Open Play sessions and court bookings").
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-dark border border-secondary px-3 py-2">
+                    Sessions: <strong class="text-lime">@Model.ArchivedSessions.Count</strong>
+                </span>
+                <span class="badge bg-dark border border-secondary px-3 py-2">
+                    Bookings: <strong class="text-lime">@Model.ArchivedBookings.Count</strong>
+                </span>
+                @if (Model.ShowArchivedCourts)
+                {
+                    <span class="badge bg-dark border border-secondary px-3 py-2">
+                        Courts: <strong class="text-lime">@Model.ArchivedCourts.Count</strong>
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 1: Archived Open Play Sessions -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Archived Open Play Sessions</h4>
+            <span class="badge bg-dark text-lime">@Model.ArchivedSessions.Count</span>
+        </div>
+
+        @if (!Model.ArchivedSessions.Any())
+        {
+            <div class="empty-state-card p-4 text-center shadow-sm">
+                <h6 class="fw-bold mb-1">No archived Open Play sessions</h6>
+                <p class="small mb-0 opacity-75">
+                    Completed or cancelled Open Play sessions that have been archived will appear here.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive shadow rounded-4 card-dark p-0 overflow-hidden">
+                <table class="table table-dark table-hover table-sport align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Session &amp; Venue</th>
+                            <th>Schedule</th>
+                            <th>Organizer</th>
+                            <th>Participants</th>
+                            <th>Fee</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var session in Model.ArchivedSessions)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="OpenPlay" asp-action="Details" asp-route-id="@session.SessionId"
+                                       class="fw-bold text-decoration-none text-cream">
+                                        @session.Title
+                                    </a>
+                                    <div class="small text-cream-muted">@session.VenueDisplay</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@session.SessionDate.ToString("MMM dd, yyyy")</div>
+                                    <div class="small text-cream-muted">
+                                        @DateTime.Today.Add(session.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(session.EndTime).ToString("h:mm tt")
+                                    </div>
+                                </td>
+                                <td>@(session.Organizer?.FullName ?? "Organizer")</td>
+                                <td>@session.GoingCount / @session.MaxSlots Going</td>
+                                <td class="fw-bold text-lime">₱@session.ParticipationFee.ToString("N2")</td>
+                                <td>
+                                    <span class="badge @(session.Status == "Completed" ? "bg-info text-dark" : session.Status == "Cancelled" ? "bg-danger" : "bg-secondary")">
+                                        @session.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <!-- Section 2: Archived Court Bookings -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Archived Court Bookings</h4>
+            <span class="badge bg-dark text-lime">@Model.ArchivedBookings.Count</span>
+        </div>
+
+        @if (!Model.ArchivedBookings.Any())
+        {
+            <div class="empty-state-card p-4 text-center shadow-sm">
+                <h6 class="fw-bold mb-1">No archived court bookings</h6>
+                <p class="small mb-0 opacity-75">
+                    Past and archived court reservations for your account scope will appear here.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive shadow rounded-4 card-dark p-0 overflow-hidden">
+                <table class="table table-dark table-hover table-sport align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Court</th>
+                            <th>Requested By</th>
+                            <th>Booking Date</th>
+                            <th>Total &amp; Payment</th>
+                            <th>Booking Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var booking in Model.ArchivedBookings)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@(booking.Court?.Name ?? "Court")</strong>
+                                    <div class="small text-cream-muted">@booking.Court?.Location</div>
+                                </td>
+                                <td>
+                                    <div>@(booking.RequestedByUser?.FullName ?? "User")</div>
+                                    <div class="small text-cream-subtle">@booking.RequestedByUser?.Email</div>
+                                </td>
+                                <td>@booking.BookingDate.ToString("MMM dd, yyyy h:mm tt")</td>
+                                <td>
+                                    <strong class="text-lime">₱@booking.TotalAmount.ToString("N2")</strong>
+                                    <div>
+                                        <span class="badge @(booking.PaymentStatus == "Paid" ? "bg-success" : "bg-warning text-dark")">
+                                            @booking.PaymentStatus
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">@booking.BookingStatus</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    @if (Model.ShowArchivedCourts)
+    {
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Archived Court Listings</h4>
+                <span class="badge bg-dark text-lime">@Model.ArchivedCourts.Count</span>
+            </div>
+
+            @if (!Model.ArchivedCourts.Any())
+            {
+                <div class="empty-state-card p-4 text-center shadow-sm">
+                    <h6 class="fw-bold mb-1">No archived court listings</h6>
+                    <p class="small mb-0 opacity-75">
+                        Decommissioned or archived courts will appear here while preserving their historical bookings.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive shadow rounded-4 card-dark p-0 overflow-hidden">
+                    <table class="table table-dark table-hover table-sport align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Court Name &amp; Location</th>
+                                <th>Type</th>
+                                <th>Owner</th>
+                                <th>Hourly Rate</th>
+                                <th>Payment Accepted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var court in Model.ArchivedCourts)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@court.Name</strong>
+                                        <div class="small text-cream-muted">@court.Location</div>
+                                    </td>
+                                    <td><span class="badge badge-lime">@court.CourtType</span></td>
+                                    <td>@(court.Owner?.FullName ?? "Court Owner")</td>
+                                    <td class="fw-bold text-lime">₱@court.HourlyRate.ToString("N2")/hr</td>
+                                    <td>@court.AcceptedPaymentMethod</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>
