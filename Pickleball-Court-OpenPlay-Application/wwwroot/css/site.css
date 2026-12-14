@@ -1,5 +1,19 @@
+/* PICKLEHUB Global Sporty Design System */
+:root {
+  --soft-black: #18181A;
+  --elevated-dark: #222226;
+  --surface-dark: #242428;
+  --butter-cream: #F3E7CC;
+  --light-panel: #FAF3E3;
+  --laser-lime: #C8FF2E;
+  --laser-lime-hover: #b6f016;
+  --cream-muted: rgba(243, 231, 204, 0.76);
+  --cream-subtle: rgba(243, 231, 204, 0.56);
+}
+
 html {
   font-size: 14px;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -8,31 +22,230 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-.navbar-light .navbar-brand:focus-visible, .navbar-light .navbar-nav .nav-link:focus-visible {
-  outline: 2px solid #212529;
-  outline-offset: 2px;
-  border-radius: 2px;
-  box-shadow: none;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
-  margin-bottom: 60px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--butter-cream);
+  color: var(--soft-black);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+main {
+  flex: 1 0 auto;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1, h2, h3, h4, h5, h6,
+.brand-wordmark {
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: var(--soft-black);
+}
+
+/* Navbar Shell */
+.picklehub-navbar {
+  background-color: var(--soft-black);
+  border-bottom: 3px solid var(--laser-lime);
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.picklehub-navbar .navbar-brand {
+  color: var(--butter-cream);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+}
+
+.picklehub-navbar .navbar-brand:hover,
+.picklehub-navbar .navbar-brand:focus {
+  color: var(--laser-lime);
+}
+
+.picklehub-navbar .nav-link {
+  color: var(--butter-cream);
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.picklehub-navbar .nav-link:hover,
+.picklehub-navbar .nav-link:focus-visible {
+  color: var(--laser-lime);
+  background-color: rgba(200, 255, 46, 0.08);
+}
+
+.picklehub-navbar .navbar-toggler {
+  border-color: rgba(200, 255, 46, 0.55);
+}
+
+.picklehub-navbar .navbar-toggler-icon {
+  filter: invert(90%) sepia(18%) saturate(500%) hue-rotate(25deg);
+}
+
+/* Footer Shell */
+.picklehub-footer {
+  background-color: var(--soft-black);
+  color: var(--butter-cream);
+  border-top: 2px solid var(--surface-dark);
+  padding: 1.25rem 0;
+  margin-top: 2rem;
+}
+
+.picklehub-footer a {
+  color: var(--laser-lime);
+  text-decoration: none;
+}
+
+.picklehub-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Sporty Buttons & Badges */
+.btn-lime {
+  background-color: var(--laser-lime);
+  color: var(--soft-black);
+  border: 1px solid var(--laser-lime);
+  font-weight: 700;
+  border-radius: 10px;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-lime:hover,
+.btn-lime:focus {
+  background-color: var(--laser-lime-hover);
+  border-color: var(--laser-lime-hover);
+  color: var(--soft-black);
+  transform: translateY(-1px);
+}
+
+.btn-dark-sport {
+  background-color: var(--soft-black);
+  color: var(--laser-lime);
+  border: 1px solid var(--soft-black);
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+.btn-dark-sport:hover,
+.btn-dark-sport:focus {
+  background-color: var(--elevated-dark);
+  color: var(--laser-lime);
+}
+
+.badge-lime {
+  background-color: var(--laser-lime);
+  color: var(--soft-black);
+  font-weight: 700;
+}
+
+/* Sporty Cards, Stat Tiles & Empty States */
+.card-dark {
+  background-color: var(--soft-black);
+  color: var(--butter-cream);
+  border-radius: 16px;
+  border: 1px solid rgba(243, 231, 204, 0.08);
+}
+
+.card-sport {
+  background-color: var(--light-panel);
+  color: var(--soft-black);
+  border-radius: 16px;
+  border: 1px solid rgba(24, 24, 26, 0.12);
+}
+
+.empty-state-card {
+  background-color: var(--light-panel);
+  color: var(--soft-black);
+  border-radius: 16px;
+  border: 2px dashed rgba(24, 24, 26, 0.2);
+}
+
+.stat-tile {
+  background-color: var(--surface-dark);
+  border-left: 4px solid var(--laser-lime);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+
+.stat-tile .stat-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cream-muted);
+}
+
+.stat-tile .stat-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Table Styling */
+.table-sport {
+  --bs-table-bg: #18181A;
+  --bs-table-color: #F3E7CC;
+  --bs-table-hover-bg: #222226;
+  --bs-table-hover-color: #F3E7CC;
+  --bs-table-border-color: rgba(243, 231, 204, 0.12);
+}
+
+.table-sport thead th {
+  background-color: var(--elevated-dark);
+  color: var(--laser-lime);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--laser-lime);
+  padding: 0.95rem 1rem;
+}
+
+.table-sport tbody td {
+  padding: 0.95rem 1rem;
+}
+
+/* Text Helpers */
+.text-lime {
+  color: var(--laser-lime) !important;
+}
+
+.text-cream {
+  color: var(--butter-cream) !important;
+}
+
+.text-cream-muted {
+  color: var(--cream-muted) !important;
+}
+
+.text-cream-subtle {
+  color: var(--cream-subtle) !important;
+}
+
+/* Accessible Laser-Lime Focus Rings */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.12rem var(--soft-black), 0 0 0 0.28rem var(--laser-lime);
+  outline: none;
+}
+
+.picklehub-navbar .nav-link:focus-visible,
+.picklehub-navbar .navbar-brand:focus-visible {
+  outline: 2px solid var(--laser-lime);
+  outline-offset: 2px;
+  box-shadow: none;
 }

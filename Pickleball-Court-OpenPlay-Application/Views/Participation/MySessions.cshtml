@@ -1,0 +1,186 @@
+@model IEnumerable<Pickleball_Court_OpenPlay_Application.Models.SessionParticipant>
+@{
+    ViewData["Title"] = "My Open Play Sessions";
+    var sessionsList = Model.ToList();
+    var goingCount = sessionsList.Count(p => p.ParticipationStatus == "Going");
+    var withdrawnCount = sessionsList.Count(p => p.ParticipationStatus == "Withdrawn");
+    var pendingFeesCount = sessionsList.Count(p => p.ParticipationStatus == "Going" && p.PaymentStatus == "Pending");
+}
+
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm fw-semibold mb-4">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm fw-semibold mb-4">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card-dark p-4 p-md-5 mb-4 shadow">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <span class="badge badge-lime text-uppercase fw-bold px-3 py-1 mb-2">
+                    Player Rotation Hub
+                </span>
+                <h2 class="fw-bold mb-1">My Open Play Sessions</h2>
+                <p class="small mb-0 text-cream-muted">
+                    Track your active Open Play registrations, payment methods, and attendance status.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="OpenPlay" asp-action="Index" class="btn btn-lime px-4">
+                    Browse Open Play
+                </a>
+                <a asp-controller="Participation" asp-action="History" class="btn btn-outline-light fw-semibold">
+                    View Archive &amp; History
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-sm-4">
+                <div class="stat-tile">
+                    <div class="stat-label">Confirmed Going</div>
+                    <div class="stat-value text-lime">@goingCount</div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="stat-tile">
+                    <div class="stat-label">Withdrawn</div>
+                    <div class="stat-value">@withdrawnCount</div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="stat-tile">
+                    <div class="stat-label">Pending Payments</div>
+                    <div class="stat-value text-lime">@pendingFeesCount</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!sessionsList.Any())
+    {
+        <div class="empty-state-card p-5 text-center shadow-sm">
+            <span class="badge bg-dark text-lime mb-3 px-3 py-2">No Active Registrations</span>
+            <h4 class="fw-bold mb-2">You haven't joined any Open Play sessions yet.</h4>
+            <p class="small mb-4 opacity-75">
+                Explore upcoming skill-matched rotations, reserve your spot, and track your court payments here.
+            </p>
+            <a asp-controller="OpenPlay" asp-action="Index" class="btn btn-lime px-4 py-2">
+                Find an Open Play Session
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow rounded-4 card-dark p-0 overflow-hidden">
+            <table class="table table-dark table-hover table-sport align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Session &amp; Venue</th>
+                        <th>Schedule</th>
+                        <th>Slots &amp; Fee</th>
+                        <th>Session Status</th>
+                        <th>My Participation</th>
+                        <th>Payment</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in sessionsList)
+                    {
+                        var session = item.Session!;
+                        var isMutable = !session.IsArchived && (session.Status == "Scheduled" || session.Status == "Rescheduled");
+                        var sessionBadgeClass = session.Status switch
+                        {
+                            "Scheduled" => "badge-lime",
+                            "Rescheduled" => "bg-warning text-dark",
+                            "Completed" => "bg-info text-dark",
+                            _ => "bg-danger"
+                        };
+
+                        <tr>
+                            <td>
+                                <a asp-controller="OpenPlay" asp-action="Details" asp-route-id="@session.SessionId"
+                                   class="fw-bold text-decoration-none text-cream">
+                                    @session.Title
+                                </a>
+                                <div class="small text-cream-muted">@session.VenueDisplay</div>
+                                <div class="small text-cream-subtle">
+                                    Host: @(session.Organizer?.FullName ?? "Organizer") • @session.SkillLevel
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@session.SessionDate.ToString("ddd, MMM dd, yyyy")</div>
+                                <div class="small text-cream-muted">
+                                    @DateTime.Today.Add(session.StartTime).ToString("h:mm tt") – @DateTime.Today.Add(session.EndTime).ToString("h:mm tt")
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-lime">₱@session.ParticipationFee.ToString("N2")</div>
+                                <div class="small text-cream-muted">@session.GoingCount / @session.MaxSlots Going</div>
+                            </td>
+                            <td>
+                                <span class="badge @sessionBadgeClass">@session.Status</span>
+                            </td>
+                            <td>
+                                @if (item.ParticipationStatus == "Going")
+                                {
+                                    <span class="badge badge-lime">Going</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Withdrawn</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="small fw-semibold">@item.SelectedPaymentMethod</div>
+                                <span class="badge @(item.PaymentStatus == "Paid" ? "bg-success" : "bg-warning text-dark")">
+                                    @item.PaymentStatus
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end flex-wrap gap-2">
+                                    <a asp-controller="OpenPlay" asp-action="Details" asp-route-id="@session.SessionId"
+                                       class="btn btn-sm btn-outline-light">
+                                        Details
+                                    </a>
+
+                                    @if (isMutable)
+                                    {
+                                        if (item.ParticipationStatus == "Going")
+                                        {
+                                            <form asp-controller="Participation" asp-action="UpdateStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="sessionId" value="@session.SessionId" />
+                                                <input type="hidden" name="participationStatus" value="Withdrawn" />
+                                                <button type="submit" class="btn btn-sm btn-outline-warning fw-semibold">
+                                                    Withdraw
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (session.AvailableSlots > 0)
+                                        {
+                                            <form asp-controller="Participation" asp-action="UpdateStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="sessionId" value="@session.SessionId" />
+                                                <input type="hidden" name="participationStatus" value="Going" />
+                                                <button type="submit" class="btn btn-sm btn-lime">
+                                                    Rejoin
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary align-self-center">Session Full</span>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
